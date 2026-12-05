@@ -13,7 +13,7 @@ import { projects, smallerThings } from "#/lib/projects";
 const links = [
     { label: "GitHub", href: "https://github.com/kyledickey" },
     { label: "Bluesky", href: "https://bsky.app/profile/kyle.so" },
-    { label: "Twitter", href: "https://twitter.com/kyledickeyy" },
+    { label: "Twitter", href: "https://x.com/kyledickey" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/kyletdickey" },
 ];
 
