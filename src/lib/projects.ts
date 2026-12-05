@@ -11,12 +11,24 @@ export type Project = {
 
 export const projects: Project[] = [
     {
+        name: "Every CVE",
+        sprite: "everycve",
+        line: "One record per CVE from every source. A free API and MCP server.",
+        url: "https://everycve.com",
+        aside: "newest one",
+    },
+    {
         name: "shed",
         sprite: "shed",
         line: "Self-hosted deploys for your own server, like Railway on a VPS.",
         url: "https://shed.land",
         source: "https://github.com/kyledickey/shed",
-        aside: "newest one",
+    },
+    {
+        name: "Quack",
+        sprite: "quack",
+        line: "A Discord bot that helps servers with moderation.",
+        url: "https://quack.bot",
     },
     {
         name: "sptui",
@@ -31,6 +43,12 @@ export const projects: Project[] = [
         line: "A live website outage tracker. Check if a site is down for everyone or just you.",
         url: "https://aretheyup.com",
         source: "https://github.com/novembersoftware/aretheyup",
+    },
+    {
+        name: "Vines",
+        sprite: "vines",
+        line: "A self-hosted service for redirecting domains.",
+        source: "https://github.com/novmbrs/vines",
     },
     {
         name: "No System",
@@ -54,28 +72,10 @@ export const projects: Project[] = [
         aside: "oldest one still going",
     },
     {
-        name: "Quack",
-        sprite: "quack",
-        line: "A Discord bot that helps servers with moderation.",
-        url: "https://quack.bot",
-    },
-    {
         name: "stock.toys",
         sprite: "stocktoys",
         line: "A clean, simple way to research stocks.",
         url: "https://stock.toys",
-    },
-    {
-        name: "txto",
-        sprite: "txto",
-        line: "Peer-to-peer, encrypted chat right in your terminal.",
-        source: "https://github.com/kyledickey/txto",
-    },
-    {
-        name: "Moss",
-        sprite: "moss",
-        line: "Turns a folder of Markdown files into a documentation site.",
-        source: "https://github.com/kyledickey/moss",
     },
     {
         name: "Alias",
@@ -104,11 +104,6 @@ export const smallerThings = [
         name: "jalc",
         url: "https://github.com/kyledickey/jalc",
         desc: "counts lines of code",
-    },
-    {
-        name: "vines",
-        url: "https://github.com/novmbrs/vines",
-        desc: "points a pile of domains at one server",
     },
     {
         name: "collatz",

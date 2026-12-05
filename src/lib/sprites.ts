@@ -200,33 +200,6 @@ const stocktoys: Sprite = (pen) => {
     pen.glyph([".#.", "###", ".#."], 27, last - 1);
 };
 
-const txto: Sprite = (pen) => {
-    shadow(pen, 2, 4, 28, 23);
-    card(pen, 2, 4, 28, 23, 1);
-    pen.rect(3, 5, 26, 3, 0);
-    for (const x of [5, 7, 9]) pen.set(x, 6, 1);
-    const prompt = ["#..", ".#.", "#.."];
-    // Text in paper on an ink screen. Each line types out in turn.
-    const typed = moving(pen) ? (pen.t * 14) % 44 : 44;
-    const lines = [
-        [11, 15],
-        [16, 11],
-        [21, 0],
-    ];
-    let budget = typed;
-    for (const [y, length] of lines) {
-        pen.glyph(prompt, 5, y - 1, 0);
-        const shown = Math.max(0, Math.min(length, budget));
-        if (shown > 0) pen.line(10, y, 9 + shown, y, 0);
-        budget -= length;
-        if (budget < 0 || length === 0) {
-            const blink = !moving(pen) || Math.floor(pen.t * 3) % 2 === 0;
-            if (blink) pen.rect(10 + shown, y - 1, 2, 3, 0);
-            break;
-        }
-    }
-};
-
 const shed: Sprite = (pen) => {
     // A shingled roof with a round window up in the gable.
     for (let y = 4; y <= 13; y++) pen.rect(16 - y, y, y * 2, 1, 0.5);
@@ -251,6 +224,36 @@ const shed: Sprite = (pen) => {
     pen.line(11, 24, 15, 24);
     pen.box(8, 18, width, 11, 0);
     if (width > 4) pen.line(9, 19, 6 + width, 27);
+};
+
+const everycve: Sprite = (pen) => {
+    // A magnifying glass with a bug under it.
+    pen.ellipse(15, 15, 11.5, 11.5, 0.5);
+    pen.blob(13, 13, 11.5, 11.5, 1);
+    pen.ellipse(13, 13, 9.5, 9.5, 0);
+    for (const [i, j] of [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+        [1, 1],
+        [2, 1],
+        [1, 2],
+    ]) {
+        pen.line(21 + i, 21 + j, 28 + i, 28 + j);
+    }
+    // It scuttles side to side while it's looked at.
+    const x = moving(pen) ? 13 + Math.round(Math.sin(pen.t * 3) * 2) : 13;
+    const step = moving(pen) ? Math.round(Math.sin(pen.t * 16)) : 0;
+    for (const [i, y] of [12, 15, 18].entries()) {
+        const kick = i % 2 ? step : -step;
+        pen.line(x - 3, y, x - 5, y - 1 + kick);
+        pen.line(x + 3, y, x + 5, y - 1 - kick);
+    }
+    pen.line(x - 1, 9, x - 3, 7);
+    pen.line(x + 1, 9, x + 3, 7);
+    pen.ellipse(x, 10, 1.5, 1.5, 1);
+    pen.blob(x, 15.5, 3, 4.5, 0);
+    pen.line(x, 12, x, 19);
 };
 
 const PLAY = ["#..", "##.", "#.."];
@@ -280,41 +283,25 @@ const sptui: Sprite = (pen) => {
     }
 };
 
-const LEAF_LEFT = ["##..", "####", ".###"];
-const LEAF_RIGHT = ["..##", "####", "###."];
+const LEAF_UP = ["..###", ".####", "####.", "#...."];
+const LEAF_DOWN = ["#....", "####.", ".####", "..###"];
 
-const moss: Sprite = (pen) => {
-    // A soft mound with a tufted top edge, getting denser toward the ground.
-    const top = (x: number) => {
-        const dx = (x - 15.5) / 17;
-        return Math.round(31 - 11 * Math.sqrt(1 - dx * dx) + hash(x, 0, 5));
-    };
-    const stems = [
-        [9, 6, 0.4],
-        [16, 10, 1.3],
-        [23, 7, 2.1],
-    ];
-    for (const [x, height, seed] of stems) {
-        const sway = moving(pen)
-            ? Math.round(Math.sin(pen.t * 2.4 + seed) * 1.6)
-            : 0;
-        const tipX = x + sway;
-        const tipY = top(x) - height;
-        pen.line(x, top(x), tipX, tipY);
-        pen.glyph(LEAF_LEFT, tipX - 4, tipY - 1);
-        pen.glyph(LEAF_RIGHT, tipX + 1, tipY);
+const vines: Sprite = (pen) => {
+    // A vine that grows out to the right and ends in an arrow.
+    const wave = (x: number) =>
+        16 + Math.round(Math.sin(x * 0.3 - 0.6 - pen.t * 3) * 5);
+    for (let x = 2; x < 25; x++) {
+        pen.line(x - 1, wave(x - 1), x, wave(x));
+        pen.line(x - 1, wave(x - 1) + 1, x, wave(x) + 1);
     }
-    for (let x = 0; x < 32; x++) {
-        const y = top(x);
-        pen.set(x, y, 1);
-        if (hash(x, 1, 5) < 0.25) pen.set(x, y - 1, 1);
-        pen.rect(x, y + 1, 1, 31 - y, (_, yy) => (yy - y < 4 ? 0.25 : 0.5));
+    for (const [i, x] of [5, 12, 19].entries()) {
+        const y = wave(x);
+        if (i % 2) pen.glyph(LEAF_DOWN, x, y + 2);
+        else pen.glyph(LEAF_UP, x, y - 4);
     }
-    if (moving(pen)) {
-        for (let i = 0; i < 4; i++) {
-            const rise = (pen.t * 5 + i * 7) % 18;
-            pen.set(6 + i * 7 + Math.sin(rise) * 1.5, 19 - rise, 1);
-        }
+    const tip = wave(24);
+    for (let i = 0; i < 5; i++) {
+        pen.line(25 + i, tip - 4 + i, 25 + i, tip + 5 - i);
     }
 };
 
@@ -404,10 +391,10 @@ export const sprites = {
     aretheyup,
     nosystem,
     stocktoys,
-    txto,
     sptui,
     shed,
-    moss,
+    everycve,
+    vines,
     alias,
     mines,
 } satisfies Record<string, Sprite>;
